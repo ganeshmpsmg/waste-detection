@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Cleanliness - Camera Test</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+    
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+    }
+    
+    .controls {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .btn-start {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-start:hover {
+      background: #059669;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    }
+    
+    .btn-stop {
+      background: #ef4444;
+      color: white;
+    }
+    
+    .btn-stop:hover {
+      background: #dc2626;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    }
+    
+    .btn-detect {
+      background: #3b82f6;
+      color: white;
+    }
+    
+    .btn-detect:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
+    
+    .btn-stop-detect {
+      background: #f59e0b;
+      color: white;
+    }
+    
+    .btn-stop-detect:hover {
+      background: #d97706;
+    }
+    
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .video-container {
+      position: relative;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    
+    video {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    
+    .status-badge {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: #ef4444;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .pulse {
+      width: 10px;
+      height: 10px;
+      background: white;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    
+    .detection-info {
+      background: linear-gradient(135deg, #fecaca 0%, #fef3c7 100%);
+      border-left: 4px solid #ef4444;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    
+    .detection-info h3 {
+      color: #991b1b;
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+    
+    .detection-info p {
+      color: #7c2d12;
+      margin-bottom: 12px;
+    }
+    
+    .btn-alert {
+      background: #ef4444;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    
+    .btn-alert:hover {
+      background: #dc2626;
+    }
+    
+    .alerts-section {
+      background: #f9fafb;
+      padding: 20px;
+      border-radius: 8px;
+    }
+    
+    .alerts-section h3 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+    
+    .alert-item {
+      background: white;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      border-left: 4px solid #3b82f6;
+    }
+    
+    .alert-item strong {
+      color: #1e40af;
+    }
+    
+    .no-camera {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 300px;
+      background: #1f2937;
+      border-radius: 12px;
+      color: white;
+    }
+    
+    .no-camera svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+    
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .stat-label {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎥 Campus Cleanliness - Live Camera AI Detection</h1>
+    <p class="subtitle">Real-time AI monitoring for campus cleanliness</p>
+    
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-value" id="detectionsCount">0</div>
+        <div class="stat-label">Total Detections</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="alertsCount">0</div>
+        <div class="stat-label">Alerts Generated</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="confidenceAvg">0%</div>
+        <div class="stat-label">Avg Confidence</div>
+      </div>
+    </div>
+    
+    <div class="controls">
+      <button id="startBtn" class="btn-start">
+        📹 Start Camera
+      </button>
+      <button id="stopBtn" class="btn-stop" style="display:none;">
+        ⏹️ Stop Camera
+      </button>
+      <button id="detectBtn" class="btn-detect" style="display:none;">
+        🤖 Start AI Detection
+      </button>
+      <button id="stopDetectBtn" class="btn-stop-detect" style="display:none;">
+        ⏸️ Stop Detection
+      </button>
+    </div>
+    
+    <div class="video-container">
+      <video id="video" autoplay playsinline></video>
+      <canvas id="canvas"></canvas>
+      <div id="statusBadge" class="status-badge" style="display:none;">
+        <span class="pulse"></span>
+        <span>AI Detection Active</span>
+      </div>
+      <div id="noCamera" class="no-camera">
+        <svg fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/>
+        </svg>
+        <h3>Camera is Off</h3>
+        <p>Click "Start Camera" to begin monitoring</p>
+      </div>
+    </div>
+    
+    <div id="detectionInfo" style="display:none;"></div>
+    
+    <div class="alerts-section">
+      <h3>🚨 Generated Alerts</h3>
+      <div id="alertsList">
+        <p style="color:#666;">No alerts yet. Start detection to generate alerts.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const detectBtn = document.getElementById('detectBtn');
+    const stopDetectBtn = document.getElementById('stopDetectBtn');
+    const statusBadge = document.getElementById('statusBadge');
+    const noCamera = document.getElementById('noCamera');
+    const detectionInfo = document.getElementById('detectionInfo');
+    const alertsList = document.getElementById('alertsList');
+    
+    let stream = null;
+    let detectionInterval = null;
+    let detectionCount = 0;
+    let alertCount = 0;
+    let confidenceSum = 0;
+
+    // Start Camera
+    startBtn.addEventListener('click', async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { 
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            facingMode: 'user'
+          } 
+        });
+        
+        video.srcObject = stream;
+        video.onloadedmetadata = () => {
+          video.play();
+          noCamera.style.display = 'none';
+          startBtn.style.display = 'none';
+          stopBtn.style.display = 'inline-flex';
+          detectBtn.style.display = 'inline-flex';
+          
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+        };
+      } catch (error) {
+        alert('❌ Camera Access Denied!\n\nPlease:\n1. Allow camera access in browser\n2. Check if another app is using camera\n3. Try refreshing the page\n\nError: ' + error.message);
+        console.error('Camera error:', error);
+      }
+    });
+
+    // Stop Camera
+    stopBtn.addEventListener('click', () => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+        clearInterval(detectionInterval);
+        noCamera.style.display = 'flex';
+        startBtn.style.display = 'inline-flex';
+        stopBtn.style.display = 'none';
+        detectBtn.style.display = 'none';
+        stopDetectBtn.style.display = 'none';
+        statusBadge.style.display = 'none';
+        detectionInfo.style.display = 'none';
+      }
+    });
+
+    // Start Detection
+    detectBtn.addEventListener('click', () => {
+      detectBtn.style.display = 'none';
+      stopDetectBtn.style.display = 'inline-flex';
+      statusBadge.style.display = 'flex';
+      detectionInterval = setInterval(detectObjects, 3000);
+    });
+
+    // Stop Detection
+    stopDetectBtn.addEventListener('click', () => {
+      clearInterval(detectionInterval);
+      stopDetectBtn.style.display = 'none';
+      detectBtn.style.display = 'inline-flex';
+      statusBadge.style.display = 'none';
+      detectionInfo.style.display = 'none';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+
+    // AI Detection Simulation
+    function detectObjects() {
+      if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
+      
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      
+      // Simulate AI detection
+      if (Math.random() > 0.4) {
+        const detectionTypes = [
+          { type: 'Overflowing Bin', severity: 'high', color: '#ef4444' },
+          { type: 'Litter Detected', severity: 'medium', color: '#f59e0b' },
+          { type: 'Debris Found', severity: 'low', color: '#10b981' },
+          { type: 'Spill Detected', severity: 'high', color: '#ef4444' },
+          { type: 'Scattered Trash', severity: 'medium', color: '#f59e0b' }
+        ];
+        
+        const detection = detectionTypes[Math.floor(Math.random() * detectionTypes.length)];
+        const confidence = (85 + Math.random() * 15).toFixed(1);
+        
+        // Draw detection box
+        const x = Math.random() * (canvas.width - 200) + 50;
+        const y = Math.random() * (canvas.height - 150) + 50;
+        const width = 180;
+        const height = 120;
+        
+        ctx.strokeStyle = detection.color;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(x, y, width, height);
+        
+        ctx.fillStyle = detection.color;
+        ctx.fillRect(x, y - 30, width, 30);
+        
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 16px Arial';
+        ctx.fillText(detection.type + ' ' + confidence + '%', x + 8, y - 8);
+        
+        // Update detection info
+        detectionCount++;
+        confidenceSum += parseFloat(confidence);
+        
+        detectionInfo.style.display = 'block';
+        detectionInfo.className = 'detection-info';
+        detectionInfo.innerHTML = `
+          <h3>⚠️ ${detection.type}</h3>
+          <p><strong>Confidence:</strong> ${confidence}% | <strong>Severity:</strong> ${detection.severity} | <strong>Time:</strong> ${new Date().toLocaleTimeString()}</p>
+          <button class="btn-alert" onclick="createAlert('${detection.type}', '${confidence}')">🚨 Create Alert</button>
+        `;
+        
+        // Update stats
+        document.getElementById('detectionsCount').textContent = detectionCount;
+        document.getElementById('confidenceAvg').textContent = (confidenceSum / detectionCount).toFixed(1) + '%';
+        
+        // Auto-create alert for high severity
+        if (detection.severity === 'high' && Math.random() > 0.6) {
+          createAlert(detection.type, confidence);
+        }
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        detectionInfo.style.display = 'none';
+      }
+    }
+
+    // Create Alert
+    window.createAlert = function(type, confidence) {
+      alertCount++;
+      const time = new Date().toLocaleTimeString();
+      
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'alert-item';
+      alertDiv.innerHTML = `
+        <strong>Alert #${alertCount}:</strong> ${type} detected<br>
+        <small>Confidence: ${confidence}% | Time: ${time} | Location: Live Camera Feed</small>
+      `;
+      
+      if (alertsList.children[0]?.tagName === 'P') {
+        alertsList.innerHTML = '';
+      }
+      
+      alertsList.insertBefore(alertDiv, alertsList.firstChild);
+      document.getElementById('alertsCount').textContent = alertCount;
+      
+      // Keep only last 5 alerts
+      while (alertsList.children.length > 5) {
+        alertsList.removeChild(alertsList.lastChild);
+      }
+    }
+  </script>
+</body>
+</html>
